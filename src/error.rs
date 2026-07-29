@@ -36,6 +36,10 @@ impl ToolError {
         Self::new(ErrorCategory::Internal, None)
     }
 
+    pub fn decryption() -> Self {
+        Self::new(ErrorCategory::Decryption, None)
+    }
+
     fn new(category: ErrorCategory, failure: Option<&ApiFailure>) -> Self {
         Self {
             version: RESULT_VERSION,

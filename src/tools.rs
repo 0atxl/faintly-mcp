@@ -1,13 +1,7 @@
-//! Versioned MCP tool schemas and Phase 1 registration stubs.
-//!
-//! Actual 0xbin requests begin in Phase 2. These handlers deliberately return a
-//! stable, structured internal error rather than inventing a partial protocol.
+//! Versioned MCP tool schemas.
 
-use rmcp::{handler::server::wrapper::Parameters, model::CallToolResult};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-
-use crate::error::{ErrorCategory, RESULT_VERSION, ToolError};
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -79,6 +73,17 @@ pub struct GetPasteOutput {
 }
 
 #[derive(Serialize, JsonSchema)]
+#[serde(tag = "state", rename_all = "snake_case")]
+pub enum GetPasteResult {
+    Active(GetPasteOutput),
+    BurnConfirmation {
+        version: u8,
+        encrypted: bool,
+        burn_after_read: bool,
+    },
+}
+
+#[derive(Serialize, JsonSchema)]
 pub struct ConsumePasteOutput {
     pub version: u8,
     pub slug: String,
@@ -89,33 +94,3 @@ pub struct ConsumePasteOutput {
     pub expires_at: String,
     pub created_at: String,
 }
-
-pub(crate) fn unavailable() -> CallToolResult {
-    let error = ToolError::internal();
-    debug_assert_eq!(error.category, ErrorCategory::Internal);
-    CallToolResult::structured_error(
-        serde_json::to_value(error).expect("ToolError is serializable"),
-    )
-}
-
-pub(crate) async fn create_paste_handler(
-    Parameters(_input): Parameters<CreatePasteInput>,
-) -> CallToolResult {
-    unavailable()
-}
-
-pub(crate) async fn get_paste_handler(
-    Parameters(_input): Parameters<PasteTargetInput>,
-) -> CallToolResult {
-    unavailable()
-}
-
-pub(crate) async fn consume_paste_handler(
-    Parameters(_input): Parameters<ConsumePasteInput>,
-) -> CallToolResult {
-    unavailable()
-}
-
-// Phase 2 replaces these handlers with typed CLI calls; keeping this constant
-// referenced makes the schema-version requirement explicit at the boundary.
-const _: u8 = RESULT_VERSION;

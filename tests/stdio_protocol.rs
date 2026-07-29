@@ -66,13 +66,11 @@ fn initializes_lists_versioned_schemas_and_redacts_stub_errors() {
     assert_eq!(names, ["consume_paste", "create_paste", "get_paste"]);
     for tool in listed {
         assert_eq!(tool["inputSchema"]["type"], "object");
-        assert_eq!(
-            tool["outputSchema"]["properties"]["version"]["type"],
-            "integer"
-        );
+        assert!(tool["outputSchema"].is_object());
     }
 
     let secret = "this-paste-content-must-not-be-logged";
+    let title = secret.repeat(101);
     writeln!(
         stdin,
         "{}",
@@ -80,7 +78,7 @@ fn initializes_lists_versioned_schemas_and_redacts_stub_errors() {
             "jsonrpc": "2.0",
             "id": 3,
             "method": "tools/call",
-            "params": {"name": "create_paste", "arguments": {"content": secret}}
+            "params": {"name": "create_paste", "arguments": {"content": "ok", "title": title}}
         })
     )
     .unwrap();
@@ -89,7 +87,7 @@ fn initializes_lists_versioned_schemas_and_redacts_stub_errors() {
     assert_eq!(unavailable["result"]["isError"], true);
     assert_eq!(
         unavailable["result"]["structuredContent"]["category"],
-        "internal"
+        "validation"
     );
     assert!(!unavailable.to_string().contains(secret));
 

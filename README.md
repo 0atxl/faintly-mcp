@@ -1,0 +1,72 @@
+# 0xbin MCP
+
+`0xbin-mcp` is a stdio-only [Model Context Protocol](https://modelcontextprotocol.io/)
+server for the existing 0xbin paste API. It exposes three tools:
+
+- `create_paste`
+- `get_paste`
+- `consume_paste`
+
+It uses the sibling `zeroxbin_cli` library for 0xbin API models, URL parsing,
+validation, HTTP safety, and AES-256-GCM encryption. It does not add a backend,
+database, persistence, accounts, telemetry, or any other protocol.
+
+## Install and configure
+
+This repository currently uses a local path dependency on `../0xbin-cli`.
+
+```bash
+cargo build --release
+```
+
+Configure your MCP client to run the built `0xbin-mcp` binary over standard
+input and output. Do not write normal logs to stdout; stdout is reserved for
+MCP protocol messages.
+
+By default it uses the hosted service at `https://0xbin.app`. Set `OXBIN_URL`
+to an origin-only self-hosted URL when needed:
+
+```bash
+OXBIN_URL=https://paste.example.org 0xbin-mcp
+```
+
+The value must be an `http` or `https` origin with no path, query, fragment, or
+credentials.
+
+## Security and lifecycle semantics
+
+- Plaintext pastes are unlisted, not private. Use `encrypt: true` for sensitive
+  material.
+- Encryption is local AES-256-GCM. The fresh 256-bit key is appended only as a
+  Base64url URL fragment; 0xbin never receives that fragment or plaintext.
+- `get_paste` never consumes burn-after-read pastes. It returns a burn
+  confirmation instead.
+- `consume_paste` requires `confirm_destroy: true`, first checks burn metadata,
+  and then sends exactly one irreversible consume request. Encrypted burn
+  ciphertext is destroyed before a key can be verified, so a wrong or missing
+  key cannot be retried.
+- Missing, expired, deleted, and already-consumed pastes all map to the same
+  `not_found` category.
+
+Tool results and errors include `version: 1`. Errors use only these stable
+categories: `validation`, `not_found`, `rate_limited`, `network`,
+`decryption`, `service`, and `internal`. They never include raw API bodies,
+paste content, encryption keys, or complete encrypted URLs.
+
+## Development
+
+```bash
+cargo fmt --check
+cargo check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test
+cargo build --release
+```
+
+The HTTP integration tests bind loopback-only ports.
+
+## Compatibility
+
+The MCP schemas and successful results are versioned from the first release.
+Changes to the 0xbin API contract belong first in the `0xbin` service, then in
+`zeroxbin_cli`, and only then in this MCP adapter.

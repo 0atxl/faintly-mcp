@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: 0xbin-mcp
+      - uses: actions/checkout@v4
+        with:
+          repository: 0atxl/0xbin-cli
+          path: 0xbin-cli
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Format
+        run: cargo fmt --check
+        working-directory: 0xbin-mcp
+      - name: Check
+        run: cargo check
+        working-directory: 0xbin-mcp
+      - name: Lint
+        run: cargo clippy --all-targets --all-features -- -D warnings
+        working-directory: 0xbin-mcp
+      - name: Test
+        run: cargo test
+        working-directory: 0xbin-mcp
+      - name: Release build
+        run: cargo build --release
+        working-directory: 0xbin-mcp

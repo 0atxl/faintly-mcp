@@ -44,10 +44,14 @@ impl ToolError {
         Self {
             version: RESULT_VERSION,
             category,
-            request_id: failure.map(|failure| failure.request_id.clone()),
+            request_id: failure.and_then(|failure| safe_request_id(&failure.request_id)),
             retry_after_seconds: failure.and_then(|failure| failure.retry_after_seconds),
         }
     }
+}
+
+fn safe_request_id(value: &str) -> Option<String> {
+    (value.len() <= 128 && value.is_ascii() && !value.is_empty()).then(|| value.to_owned())
 }
 
 impl From<&Error> for ToolError {
@@ -114,5 +118,17 @@ mod tests {
         assert_eq!(mapped.retry_after_seconds, Some(60));
         assert!(!serde_json::to_string(&mapped).unwrap().contains(secret));
         assert!(!format!("{mapped:?}").contains(secret));
+    }
+
+    #[test]
+    fn omits_oversized_request_ids() {
+        let error = ClientError::Api(ApiFailure {
+            status: 503,
+            code: "unavailable".into(),
+            message: "ignored".into(),
+            request_id: "x".repeat(129),
+            retry_after_seconds: None,
+        });
+        assert_eq!(ToolError::from(&error).request_id, None);
     }
 }

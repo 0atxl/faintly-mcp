@@ -7,7 +7,10 @@ use rmcp::{
 use zeroxbin_cli::{
     api::ApiClient,
     crypto::{decrypt_payload, encrypt_payload, with_key_fragment},
-    model::{CreatePasteRequest, Expiry, GetPasteResponse, PlaintextPayload},
+    model::{
+        CreatePasteRequest, Expiry, GetPasteResponse, MAX_CONTENT_BYTES, MAX_LANGUAGE_BYTES,
+        MAX_TITLE_BYTES, PlaintextPayload,
+    },
     target::Target,
 };
 
@@ -16,7 +19,8 @@ use crate::{
     error::{RESULT_VERSION, ToolError},
     tools::{
         ConsumePasteInput, ConsumePasteOutput, CreatePasteInput, CreatePasteOutput, ExpiryInput,
-        GetPasteOutput, GetPasteResult, PasteTargetInput,
+        GetPasteOutput, GetPasteResult, MAX_TARGET_BYTES, MAX_TIMESTAMP_BYTES, MAX_URL_BYTES,
+        PasteTargetInput,
     },
 };
 
@@ -38,6 +42,9 @@ impl ZeroXbinMcp {
         &self,
         Parameters(input): Parameters<CreatePasteInput>,
     ) -> rmcp::model::CallToolResult {
+        if !valid_create_input(&input) {
+            return error_result(validation_error());
+        }
         let result = (|| {
             let payload = PlaintextPayload::new(
                 input.title.unwrap_or_default(),
@@ -63,6 +70,9 @@ impl ZeroXbinMcp {
                 .map(|encrypted| with_key_fragment(&created.url, encrypted.key()))
                 .transpose()?
                 .unwrap_or(created.url);
+            if !valid_create_result(&created.slug, &url, &created.expires_at) {
+                return Err(CreateError::Internal);
+            }
             Ok::<_, CreateError>(CreatePasteOutput {
                 version: RESULT_VERSION,
                 slug: created.slug,
@@ -80,6 +90,9 @@ impl ZeroXbinMcp {
         &self,
         Parameters(input): Parameters<PasteTargetInput>,
     ) -> rmcp::model::CallToolResult {
+        if !valid_target(&input.target) {
+            return error_result(validation_error());
+        }
         let result = (|| {
             let target = Target::parse(&input.target)?;
             match self.client()?.retrieve(target.slug())? {
@@ -89,6 +102,9 @@ impl ZeroXbinMcp {
                     burn_after_read: true,
                 }),
                 GetPasteResponse::Paste(paste) => {
+                    if !valid_paste_result(&paste.slug, &paste.expires_at, &paste.created_at) {
+                        return Err(GetError::Internal);
+                    }
                     let payload = if paste.is_encrypted {
                         let key = target.fragment_key().ok_or(GetError::Decryption)?;
                         decrypt_payload(paste.envelope.as_ref().ok_or(GetError::Decryption)?, key)
@@ -121,6 +137,9 @@ impl ZeroXbinMcp {
         if !input.confirm_destroy {
             return error_result(validation_error());
         }
+        if !valid_target(&input.target) {
+            return error_result(validation_error());
+        }
         let result = (|| {
             let target = Target::parse(&input.target)?;
             let client = self.client()?;
@@ -129,6 +148,9 @@ impl ZeroXbinMcp {
                 GetPasteResponse::Paste(_) => return Err(ConsumeError::Internal),
             }
             let paste = client.consume(target.slug())?;
+            if !valid_paste_result(&paste.slug, &paste.expires_at, &paste.created_at) {
+                return Err(ConsumeError::Internal);
+            }
             let payload = if paste.is_encrypted {
                 let key = target.fragment_key().ok_or(ConsumeError::Decryption)?;
                 decrypt_payload(
@@ -152,6 +174,32 @@ impl ZeroXbinMcp {
         })();
         consume_tool_result(result)
     }
+}
+
+fn valid_create_input(input: &CreatePasteInput) -> bool {
+    input.content.len() <= MAX_CONTENT_BYTES
+        && input
+            .title
+            .as_deref()
+            .is_none_or(|title| title.len() <= MAX_TITLE_BYTES)
+        && input
+            .language
+            .as_deref()
+            .is_none_or(|language| language.len() <= MAX_LANGUAGE_BYTES)
+}
+
+fn valid_target(target: &str) -> bool {
+    !target.is_empty() && target.len() <= MAX_TARGET_BYTES
+}
+
+fn valid_create_result(slug: &str, url: &str, expires_at: &str) -> bool {
+    slug.len() <= 128 && url.len() <= MAX_URL_BYTES && expires_at.len() <= MAX_TIMESTAMP_BYTES
+}
+
+fn valid_paste_result(slug: &str, expires_at: &str, created_at: &str) -> bool {
+    slug.len() <= 128
+        && expires_at.len() <= MAX_TIMESTAMP_BYTES
+        && created_at.len() <= MAX_TIMESTAMP_BYTES
 }
 
 fn expiry(input: ExpiryInput) -> Expiry {

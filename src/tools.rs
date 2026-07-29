@@ -3,12 +3,19 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
+pub const MAX_TARGET_BYTES: usize = 4096;
+pub const MAX_TIMESTAMP_BYTES: usize = 64;
+pub const MAX_URL_BYTES: usize = 4096;
+
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CreatePasteInput {
     /// Text to share. Plaintext is unlisted, not private; use encryption for secrets.
+    #[schemars(length(max = 1_048_576))]
     pub content: String,
+    #[schemars(length(max = 200))]
     pub title: Option<String>,
+    #[schemars(length(max = 64))]
     pub language: Option<String>,
     #[serde(default = "default_expiry")]
     pub expiry: ExpiryInput,
@@ -37,6 +44,7 @@ fn default_expiry() -> ExpiryInput {
 #[serde(deny_unknown_fields)]
 pub struct PasteTargetInput {
     /// A lowercase 0xbin slug or a complete sharing URL.
+    #[schemars(length(max = 4096))]
     pub target: String,
 }
 
@@ -44,6 +52,7 @@ pub struct PasteTargetInput {
 #[serde(deny_unknown_fields)]
 pub struct ConsumePasteInput {
     /// A lowercase 0xbin slug or a complete sharing URL.
+    #[schemars(length(max = 4096))]
     pub target: String,
     /// Must be true before a burn paste can be irreversibly consumed.
     pub confirm_destroy: bool,

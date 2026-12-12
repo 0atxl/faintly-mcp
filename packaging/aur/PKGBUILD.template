@@ -1,0 +1,27 @@
+pkgname=faintly-mcp
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Standard input and output MCP server for the Faintly paste service'
+arch=('x86_64' 'aarch64')
+url='https://github.com/0atxl/faintly-mcp'
+license=('MIT')
+depends=('gcc-libs' 'glibc' 'ca-certificates')
+makedepends=('cargo')
+source=("https://static.crates.io/crates/${pkgname}/${pkgname}-${pkgver}.crate")
+sha256sums=('REPLACE_WITH_SHA256SUM')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  cargo fetch --locked
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  cargo build --release --frozen
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 "target/release/$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

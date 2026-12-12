@@ -13,8 +13,8 @@ database, persistence, accounts, telemetry, or any other protocol.
 
 ## Install and configure
 
-Check out [Faintly CLI](https://github.com/0atxl/faintly-cli) alongside this
-repository at `../faintly-cli`. Use its `faintly-cli` package. The exact revision
+For a source build, use Rust 1.88 or newer. Check out [Faintly CLI](https://github.com/0atxl/faintly-cli) alongside this
+repository at `../faintly-cli`. Use its `faintly` package. The exact revision
 tested with this adapter is pinned in [CI](.github/workflows/ci.yml).
 
 ```bash
@@ -25,11 +25,11 @@ Update your MCP client configuration to run the built `faintly-mcp` binary over 
 input and output. Do not write normal logs to stdout; stdout is reserved for
 MCP protocol messages.
 
-By default it uses the hosted service at `https://0xbin.app`. Set `OXBIN_URL`
+Before starting a private instance, configure the new environment variable in your MCP client. Older variable names are ignored. The default endpoint is `https://faintly.cv`. Set `FAINTLY_URL`
 to an origin-only self-hosted URL when needed:
 
 ```bash
-OXBIN_URL=https://paste.example.org faintly-mcp
+FAINTLY_URL=https://paste.example.org faintly-mcp
 ```
 
 The value must be an `http` or `https` origin with no path, query, fragment, or
@@ -72,3 +72,12 @@ The HTTP integration tests bind loopback-only ports.
 The MCP schemas and successful results are versioned from the first release.
 Changes to the Faintly API contract belong first in the `faintly` service, then in
 `faintly_cli`, and only then in this MCP adapter.
+
+## Packaging
+
+Publish the matching `faintly` crate first. Cargo uses its registry version
+outside a sibling checkout. Verify with `cargo publish --dry-run --locked`.
+After publishing `faintly-mcp`, copy `packaging/aur/PKGBUILD.template` to
+`PKGBUILD` in the AUR checkout. Use the released version and the crates.io
+index checksum. Run `makepkg --verifysource`, `makepkg --cleanbuild` and
+`makepkg --printsrcinfo > .SRCINFO` before submitting.

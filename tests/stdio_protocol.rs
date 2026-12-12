@@ -13,7 +13,7 @@ fn receive(reader: &mut BufReader<impl std::io::Read>) -> Value {
 
 #[test]
 fn initializes_lists_versioned_schemas_and_redacts_stub_errors() {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_0xbin-mcp"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_faintly-mcp"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -39,7 +39,7 @@ fn initializes_lists_versioned_schemas_and_redacts_stub_errors() {
     .unwrap();
     let initialized = receive(&mut stdout);
     assert_eq!(initialized["id"], 1);
-    assert_eq!(initialized["result"]["serverInfo"]["name"], "0xbin");
+    assert_eq!(initialized["result"]["serverInfo"]["name"], "faintly");
     assert!(initialized["result"]["capabilities"]["tools"].is_object());
 
     writeln!(

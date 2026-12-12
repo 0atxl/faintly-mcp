@@ -2,10 +2,10 @@
 
 use std::{env, ffi::OsString};
 
+use faintly_cli::api::{ApiClient, ClientError, DEFAULT_SERVER_URL};
 use url::Url;
-use zeroxbin_cli::api::{ApiClient, ClientError, DEFAULT_SERVER_URL};
 
-/// The self-hosted 0xbin origin override shared with the CLI.
+/// The self-hosted Faintly origin override shared with the CLI.
 pub const SERVER_URL_ENV: &str = "OXBIN_URL";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,7 +39,7 @@ impl Config {
 pub enum ConfigError {
     #[error("OXBIN_URL is not valid UTF-8")]
     NotUnicode,
-    #[error("invalid 0xbin server URL")]
+    #[error("invalid Faintly server URL")]
     InvalidServer,
 }
 
@@ -57,7 +57,7 @@ mod tests {
     use super::{Config, ConfigError};
 
     #[test]
-    fn defaults_to_hosted_0xbin() {
+    fn defaults_to_hosted_faintly() {
         let config = Config::from_env_value(None).unwrap();
         assert_eq!(config.server_url().as_str(), "https://0xbin.app/");
     }

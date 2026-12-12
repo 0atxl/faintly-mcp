@@ -1891,7 +1891,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zeroxbin-cli"
+name = "faintly-cli"
 version = "0.1.2"
 dependencies = [
  "aes-gcm",
@@ -1907,7 +1907,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "zeroxbin-mcp"
+name = "faintly-mcp"
 version = "0.1.0"
 dependencies = [
  "rmcp",
@@ -1917,7 +1917,7 @@ dependencies = [
  "thiserror 2.0.19",
  "tokio",
  "url",
- "zeroxbin-cli",
+ "faintly-cli",
 ]
 
 [[package]]

@@ -1,11 +1,11 @@
 //! Stable, redacted MCP error translation.
 
-use schemars::JsonSchema;
-use serde::Serialize;
-use zeroxbin_cli::{
+use faintly_cli::{
     Error,
     api::{ApiFailure, ClientError},
 };
+use schemars::JsonSchema;
+use serde::Serialize;
 
 pub const RESULT_VERSION: u8 = 1;
 
@@ -97,7 +97,7 @@ impl From<&ApiFailure> for ToolError {
 
 #[cfg(test)]
 mod tests {
-    use zeroxbin_cli::api::{ApiFailure, ClientError};
+    use faintly_cli::api::{ApiFailure, ClientError};
 
     use super::{ErrorCategory, ToolError};
 

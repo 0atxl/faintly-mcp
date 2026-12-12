@@ -95,7 +95,7 @@ fn fixture_many(responses: Vec<(&str, Value)>) -> (String, thread::JoinHandle<Ve
 }
 
 fn call(server: &str, name: &str, arguments: Value) -> Value {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_0xbin-mcp"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_faintly-mcp"))
         .env("OXBIN_URL", server)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

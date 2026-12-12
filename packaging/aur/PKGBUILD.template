@@ -5,6 +5,8 @@ pkgdesc='Standard input and output MCP server for the Faintly paste service'
 arch=('x86_64' 'aarch64')
 url='https://github.com/0atxl/faintly-mcp'
 license=('MIT')
+# Keep GCC LTO objects out of Rust's native ring archive.
+options=('!lto')
 depends=('gcc-libs' 'glibc' 'ca-certificates')
 makedepends=('cargo')
 source=("https://static.crates.io/crates/${pkgname}/${pkgname}-${pkgver}.crate")

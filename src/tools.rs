@@ -43,7 +43,7 @@ fn default_expiry() -> ExpiryInput {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct PasteTargetInput {
-    /// A lowercase 0xbin slug or a complete sharing URL.
+    /// A lowercase Faintly slug or a complete sharing URL.
     #[schemars(length(max = 4096))]
     pub target: String,
 }
@@ -51,7 +51,7 @@ pub struct PasteTargetInput {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ConsumePasteInput {
-    /// A lowercase 0xbin slug or a complete sharing URL.
+    /// A lowercase Faintly slug or a complete sharing URL.
     #[schemars(length(max = 4096))]
     pub target: String,
     /// Must be true before a burn paste can be irreversibly consumed.
@@ -83,6 +83,8 @@ pub struct GetPasteOutput {
 
 #[derive(Serialize, JsonSchema)]
 #[serde(tag = "state", rename_all = "snake_case")]
+// Older MCP peers require the root type even when both tagged variants are objects.
+#[schemars(extend("type" = "object"))]
 pub enum GetPasteResult {
     Active(GetPasteOutput),
     BurnConfirmation {

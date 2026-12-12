@@ -1,25 +1,26 @@
 [package]
-name = "zeroxbin-mcp"
-version = "0.1.0"
+name = "faintly-mcp"
+version = "1.0.0"
 edition = "2024"
-rust-version = "1.87"
-description = "A stdio MCP server for the 0xbin paste service"
+rust-version = "1.88"
+description = "A stdio MCP server for the Faintly paste service"
 license = "MIT"
+repository = "https://github.com/0atxl/faintly-mcp"
 
 [lib]
-name = "zeroxbin_mcp"
+name = "faintly_mcp"
 path = "src/lib.rs"
 
 [[bin]]
-name = "0xbin-mcp"
+name = "faintly-mcp"
 path = "src/main.rs"
 
 [dependencies]
-rmcp = { version = "2.2.0", features = ["server", "transport-io"] }
+rmcp = { version = "3.13.0", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["io-std", "macros", "rt-multi-thread", "signal"] }
 thiserror = "2"
 url = "2"
-zeroxbin-cli = { path = "../0xbin-cli" }
+faintly-cli = { package = "faintly", version = "1.0.0", path = "../faintly-cli" }

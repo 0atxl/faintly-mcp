@@ -1,14 +1,14 @@
 use std::process::ExitCode;
 
+use faintly_mcp::{Config, FaintlyMcp};
 use rmcp::{ServiceExt, transport::stdio};
-use zeroxbin_mcp::{Config, ZeroXbinMcp};
 
 #[tokio::main]
 async fn main() -> ExitCode {
     match run().await {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("0xbin-mcp: {error}");
+            eprintln!("faintly-mcp: {error}");
             ExitCode::FAILURE
         }
     }
@@ -16,7 +16,7 @@ async fn main() -> ExitCode {
 
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let config = Config::from_env()?;
-    let service = ZeroXbinMcp::new(config).serve(stdio()).await?;
+    let service = FaintlyMcp::new(config).serve(stdio()).await?;
     let cancellation = service.cancellation_token();
 
     tokio::spawn(async move {

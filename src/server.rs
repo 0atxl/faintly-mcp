@@ -1,10 +1,6 @@
 //! MCP protocol surface. Tools are added in Phase 1 with their versioned schemas.
 
-use rmcp::{
-    ServerHandler, handler::server::wrapper::Parameters, model::CallToolResult, tool, tool_handler,
-    tool_router,
-};
-use zeroxbin_cli::{
+use faintly_cli::{
     api::ApiClient,
     crypto::{decrypt_payload, encrypt_payload, with_key_fragment},
     model::{
@@ -12,6 +8,10 @@ use zeroxbin_cli::{
         MAX_TITLE_BYTES, PlaintextPayload,
     },
     target::Target,
+};
+use rmcp::{
+    ServerHandler, handler::server::wrapper::Parameters, model::CallToolResult, tool, tool_handler,
+    tool_router,
 };
 
 use crate::{
@@ -25,19 +25,19 @@ use crate::{
 };
 
 #[derive(Clone, Debug)]
-pub struct ZeroXbinMcp {
+pub struct FaintlyMcp {
     config: Config,
 }
 
-impl ZeroXbinMcp {
+impl FaintlyMcp {
     pub fn new(config: Config) -> Self {
         Self { config }
     }
 }
 
 #[tool_router]
-impl ZeroXbinMcp {
-    #[tool(description = "Create a temporary 0xbin paste.", output_schema = rmcp::handler::server::tool::schema_for_type::<CreatePasteOutput>())]
+impl FaintlyMcp {
+    #[tool(description = "Create a temporary Faintly paste.", output_schema = rmcp::handler::server::tool::schema_for_type::<CreatePasteOutput>())]
     async fn create_paste(
         &self,
         Parameters(input): Parameters<CreatePasteInput>,
@@ -85,7 +85,7 @@ impl ZeroXbinMcp {
         tool_result(result)
     }
 
-    #[tool(description = "Retrieve an active 0xbin paste without consuming a burn paste.", output_schema = rmcp::handler::server::tool::schema_for_type::<GetPasteResult>())]
+    #[tool(description = "Retrieve an active Faintly paste without consuming a burn paste.", output_schema = rmcp::handler::server::tool::schema_for_type::<GetPasteResult>())]
     async fn get_paste(
         &self,
         Parameters(input): Parameters<PasteTargetInput>,
@@ -129,7 +129,7 @@ impl ZeroXbinMcp {
         get_tool_result(result)
     }
 
-    #[tool(description = "Irreversibly consume a burn-after-read 0xbin paste after confirmation. For encrypted pastes, consumption destroys the ciphertext before this tool can verify the URL-fragment key.", output_schema = rmcp::handler::server::tool::schema_for_type::<ConsumePasteOutput>())]
+    #[tool(description = "Irreversibly consume a burn-after-read Faintly paste after confirmation. For encrypted pastes, consumption destroys the ciphertext before this tool can verify the URL-fragment key.", output_schema = rmcp::handler::server::tool::schema_for_type::<ConsumePasteOutput>())]
     async fn consume_paste(
         &self,
         Parameters(input): Parameters<ConsumePasteInput>,
@@ -210,63 +210,63 @@ fn expiry(input: ExpiryInput) -> Expiry {
     }
 }
 
-impl ZeroXbinMcp {
-    fn client(&self) -> Result<ApiClient, zeroxbin_cli::api::ClientError> {
+impl FaintlyMcp {
+    fn client(&self) -> Result<ApiClient, faintly_cli::api::ClientError> {
         ApiClient::new(self.config.server_url().clone())
     }
 }
 
 enum CreateError {
-    Client(zeroxbin_cli::api::ClientError),
+    Client(faintly_cli::api::ClientError),
     Internal,
 }
 
-impl From<zeroxbin_cli::api::ClientError> for CreateError {
-    fn from(value: zeroxbin_cli::api::ClientError) -> Self {
+impl From<faintly_cli::api::ClientError> for CreateError {
+    fn from(value: faintly_cli::api::ClientError) -> Self {
         Self::Client(value)
     }
 }
 
-impl From<zeroxbin_cli::crypto::EncryptionError> for CreateError {
-    fn from(_: zeroxbin_cli::crypto::EncryptionError) -> Self {
+impl From<faintly_cli::crypto::EncryptionError> for CreateError {
+    fn from(_: faintly_cli::crypto::EncryptionError) -> Self {
         Self::Internal
     }
 }
 
 enum GetError {
-    Client(zeroxbin_cli::api::ClientError),
+    Client(faintly_cli::api::ClientError),
     Target,
     Decryption,
     Internal,
 }
 
 enum ConsumeError {
-    Client(zeroxbin_cli::api::ClientError),
+    Client(faintly_cli::api::ClientError),
     Target,
     Decryption,
     Internal,
 }
 
-impl From<zeroxbin_cli::api::ClientError> for ConsumeError {
-    fn from(value: zeroxbin_cli::api::ClientError) -> Self {
+impl From<faintly_cli::api::ClientError> for ConsumeError {
+    fn from(value: faintly_cli::api::ClientError) -> Self {
         Self::Client(value)
     }
 }
 
-impl From<zeroxbin_cli::target::TargetError> for ConsumeError {
-    fn from(_: zeroxbin_cli::target::TargetError) -> Self {
+impl From<faintly_cli::target::TargetError> for ConsumeError {
+    fn from(_: faintly_cli::target::TargetError) -> Self {
         Self::Target
     }
 }
 
-impl From<zeroxbin_cli::api::ClientError> for GetError {
-    fn from(value: zeroxbin_cli::api::ClientError) -> Self {
+impl From<faintly_cli::api::ClientError> for GetError {
+    fn from(value: faintly_cli::api::ClientError) -> Self {
         Self::Client(value)
     }
 }
 
-impl From<zeroxbin_cli::target::TargetError> for GetError {
-    fn from(_: zeroxbin_cli::target::TargetError) -> Self {
+impl From<faintly_cli::target::TargetError> for GetError {
+    fn from(_: faintly_cli::target::TargetError) -> Self {
         Self::Target
     }
 }
@@ -318,5 +318,5 @@ fn error_result(error: ToolError) -> CallToolResult {
     CallToolResult::structured_error(serde_json::to_value(error).expect("serializable error"))
 }
 
-#[tool_handler(name = "0xbin", version = "0.1.0")]
-impl ServerHandler for ZeroXbinMcp {}
+#[tool_handler(name = "faintly", version = "0.1.0")]
+impl ServerHandler for FaintlyMcp {}

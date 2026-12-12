@@ -96,7 +96,7 @@ fn fixture_many(responses: Vec<(&str, Value)>) -> (String, thread::JoinHandle<Ve
 
 fn call(server: &str, name: &str, arguments: Value) -> Value {
     let mut child = Command::new(env!("CARGO_BIN_EXE_faintly-mcp"))
-        .env("OXBIN_URL", server)
+        .env("FAINTLY_URL", server)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -126,7 +126,7 @@ fn create_encryption_keeps_plaintext_and_fragment_off_the_wire() {
         "201 Created",
         json!({
             "slug": "radiantcolorfulpomeranian",
-            "url": "https://0xbin.app/radiantcolorfulpomeranian",
+            "url": "https://faintly.cv/radiantcolorfulpomeranian",
             "expires_at": "2026-07-30T12:00:00Z"
         }),
     );

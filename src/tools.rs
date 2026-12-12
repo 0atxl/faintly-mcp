@@ -83,6 +83,8 @@ pub struct GetPasteOutput {
 
 #[derive(Serialize, JsonSchema)]
 #[serde(tag = "state", rename_all = "snake_case")]
+// Older MCP peers require the root type even when both tagged variants are objects.
+#[schemars(extend("type" = "object"))]
 pub enum GetPasteResult {
     Active(GetPasteOutput),
     BurnConfirmation {

@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: 0atxl/faintly-cli
-          ref: 06595e037d81829b448803a76f6b456ccb909aec
+          ref: aff037a5ec1a138fb7d5e773515c0641b0598bd3
           path: faintly-cli
       - uses: dtolnay/rust-toolchain@stable
       - name: Format

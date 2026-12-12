@@ -1,8 +1,8 @@
 [package]
 name = "faintly-mcp"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
-rust-version = "1.87"
+rust-version = "1.88"
 description = "A stdio MCP server for the Faintly paste service"
 license = "MIT"
 repository = "https://github.com/0atxl/faintly-mcp"
@@ -16,11 +16,11 @@ name = "faintly-mcp"
 path = "src/main.rs"
 
 [dependencies]
-rmcp = { version = "2.2.0", features = ["server", "transport-io"] }
+rmcp = { version = "3.13.0", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["io-std", "macros", "rt-multi-thread", "signal"] }
 thiserror = "2"
 url = "2"
-faintly-cli = { path = "../faintly-cli" }
+faintly-cli = { package = "faintly", version = "1.0.0", path = "../faintly-cli" }

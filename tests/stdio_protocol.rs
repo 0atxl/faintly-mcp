@@ -66,7 +66,7 @@ fn initializes_lists_versioned_schemas_and_redacts_stub_errors() {
     assert_eq!(names, ["consume_paste", "create_paste", "get_paste"]);
     for tool in listed {
         assert_eq!(tool["inputSchema"]["type"], "object");
-        assert!(tool["outputSchema"].is_object());
+        assert_eq!(tool["outputSchema"]["type"], "object");
     }
 
     let secret = "this-paste-content-must-not-be-logged";

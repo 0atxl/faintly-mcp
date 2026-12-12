@@ -13,20 +13,23 @@ database, persistence, accounts, telemetry, or any other protocol.
 
 ## Install and configure
 
-For a source build, use Rust 1.88 or newer. Check out [Faintly CLI](https://github.com/0atxl/faintly-cli) alongside this
-repository at `../faintly-cli`. Use its `faintly` package. The exact revision
-tested with this adapter is pinned in [CI](.github/workflows/ci.yml).
+Install [faintly-mcp from crates.io](https://crates.io/crates/faintly-mcp) with Cargo
+or use the [Arch Linux package](https://aur.archlinux.org/packages/faintly-mcp) with an AUR helper.
 
-```bash
-cargo build --release
+```sh
+cargo install faintly-mcp --locked
+# Alternatively, on Arch Linux
+yay -S faintly-mcp
 ```
 
 Update your MCP client configuration to run the built `faintly-mcp` binary over standard
 input and output. Do not write normal logs to stdout; stdout is reserved for
 MCP protocol messages.
 
-Before starting a private instance, configure the new environment variable in your MCP client. Older variable names are ignored. The default endpoint is `https://faintly.cv`. Set `FAINTLY_URL`
-to an origin-only self-hosted URL when needed:
+The default endpoint is `https://faintly.cv`. If upgrading from a local
+`0xbin-mcp` build, change the command to `faintly-mcp` and restart your MCP
+client. For self-hosting, replace `OXBIN_URL` with `FAINTLY_URL` in the
+client configuration before starting the new command.
 
 ```bash
 FAINTLY_URL=https://paste.example.org faintly-mcp
@@ -56,6 +59,14 @@ categories: `validation`, `not_found`, `rate_limited`, `network`,
 paste content, encryption keys, or complete encrypted URLs.
 
 ## Development
+
+For a source build, use Rust 1.88 or newer. Check out [Faintly CLI](https://github.com/0atxl/faintly-cli) alongside this
+repository at `../faintly-cli`. Use its `faintly` package. The exact revision
+tested with this adapter is pinned in [CI](.github/workflows/ci.yml).
+
+```bash
+cargo build --release
+```
 
 ```bash
 cargo fmt --check

@@ -1,25 +1,27 @@
-# 0xbin MCP
+# Faintly MCP
 
-`0xbin-mcp` is a stdio-only [Model Context Protocol](https://modelcontextprotocol.io/)
-server for the existing 0xbin paste API. It exposes three tools:
+`faintly-mcp` is a stdio-only [Model Context Protocol](https://modelcontextprotocol.io/)
+server for the existing Faintly paste API. It exposes three tools:
 
 - `create_paste`
 - `get_paste`
 - `consume_paste`
 
-It uses the sibling `zeroxbin_cli` library for 0xbin API models, URL parsing,
+It uses the sibling `faintly_cli` library for Faintly API models, URL parsing,
 validation, HTTP safety, and AES-256-GCM encryption. It does not add a backend,
 database, persistence, accounts, telemetry, or any other protocol.
 
 ## Install and configure
 
-This repository currently uses a local path dependency on `../0xbin-cli`.
+Check out [Faintly CLI](https://github.com/0atxl/faintly-cli) alongside this
+repository at `../faintly-cli`. Use its `faintly-cli` package. The exact revision
+tested with this adapter is pinned in [CI](.github/workflows/ci.yml).
 
 ```bash
 cargo build --release
 ```
 
-Configure your MCP client to run the built `0xbin-mcp` binary over standard
+Update your MCP client configuration to run the built `faintly-mcp` binary over standard
 input and output. Do not write normal logs to stdout; stdout is reserved for
 MCP protocol messages.
 
@@ -27,7 +29,7 @@ By default it uses the hosted service at `https://0xbin.app`. Set `OXBIN_URL`
 to an origin-only self-hosted URL when needed:
 
 ```bash
-OXBIN_URL=https://paste.example.org 0xbin-mcp
+OXBIN_URL=https://paste.example.org faintly-mcp
 ```
 
 The value must be an `http` or `https` origin with no path, query, fragment, or
@@ -38,7 +40,7 @@ credentials.
 - Plaintext pastes are unlisted, not private. Use `encrypt: true` for sensitive
   material.
 - Encryption is local AES-256-GCM. The fresh 256-bit key is appended only as a
-  Base64url URL fragment; 0xbin never receives that fragment or plaintext.
+  Base64url URL fragment; Faintly never receives that fragment or plaintext.
 - `get_paste` never consumes burn-after-read pastes. It returns a burn
   confirmation instead.
 - `consume_paste` requires `confirm_destroy: true`, first checks burn metadata,
@@ -68,5 +70,5 @@ The HTTP integration tests bind loopback-only ports.
 ## Compatibility
 
 The MCP schemas and successful results are versioned from the first release.
-Changes to the 0xbin API contract belong first in the `0xbin` service, then in
-`zeroxbin_cli`, and only then in this MCP adapter.
+Changes to the Faintly API contract belong first in the `faintly` service, then in
+`faintly_cli`, and only then in this MCP adapter.

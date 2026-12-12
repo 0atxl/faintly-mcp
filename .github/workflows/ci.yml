@@ -13,24 +13,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: 0xbin-mcp
+          path: faintly-mcp
       - uses: actions/checkout@v4
         with:
-          repository: 0atxl/0xbin-cli
-          path: 0xbin-cli
+          repository: 0atxl/faintly-cli
+          ref: 5405bb1d5f236a592882d9f8ee84646ddcc6a60e
+          path: faintly-cli
       - uses: dtolnay/rust-toolchain@stable
       - name: Format
         run: cargo fmt --check
-        working-directory: 0xbin-mcp
+        working-directory: faintly-mcp
       - name: Check
         run: cargo check
-        working-directory: 0xbin-mcp
+        working-directory: faintly-mcp
       - name: Lint
         run: cargo clippy --all-targets --all-features -- -D warnings
-        working-directory: 0xbin-mcp
+        working-directory: faintly-mcp
       - name: Test
         run: cargo test
-        working-directory: 0xbin-mcp
+        working-directory: faintly-mcp
       - name: Release build
         run: cargo build --release
-        working-directory: 0xbin-mcp
+        working-directory: faintly-mcp
